@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetris - Ethan Liu</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/game/styles/tetris.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="wrap">
+        <header class="topbar">
+            <h1>Tetris</h1>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <a href="/game/" class="home" style="text-decoration: none;">← Back</a>
+                <button id="menuBtn" class="home" type="button" aria-label="Back to mode select">Change Mode</button>
+                <button id="settingsBtn" class="settings-btn" aria-label="Open settings"><i class="fa-solid fa-gear"></i></button>
+            </div>
+        </header>
+
+        <main class="board-container" id="boardContainer">
+            <!-- Player 1 -->
+            <div class="player-wrapper single-mode" id="p1Wrapper">
+                <aside class="left-side">
+                    <div class="hold">
+                        <h2>Hold</h2>
+                        <canvas id="hold1" width="120" height="120"></canvas>
+                    </div>
+                    <div class="single-stats-left" style="display: none;">
+                        <div class="stat-item">
+                            <div class="stat-label">LINES</div>
+                            <div class="stat-value" id="lines1">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">LEVEL</div>
+                            <div class="stat-value" id="level1">1</div>
+                        </div>
+                        <div class="stat-item" id="timerContainer" style="display: none;">
+                            <div class="stat-label">TIME</div>
+                            <div class="stat-value" id="timer1">2:00</div>
+                        </div>
+                    </div>
+                </aside>
+                <div class="board-area">
+                    <div class="stats">
+                        <!-- Single Player Stats (Only Score) -->
+                        <div class="stats-single" id="statsSingle1">
+                            <div>Score: <span id="score1">0</span></div>
+                        </div>
+                        <!-- Versus Stats -->
+                        <div class="stats-versus" id="statsVersus1" style="display:none;">
+                            <div>PPS <span id="pps1">0.00</span></div>
+                            <div>APM <span id="apm1">0.0</span></div>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <div class="garbage-gauge"><div id="garbage1" class="garbage-fill" style="height: 0%"></div></div>
+                        <canvas id="game1" width="300" height="600" aria-label="Tetris board"></canvas>
+                        <div class="overlay" id="overlay1"></div>
+                    </div>
+                </div>
+                <aside class="right-side">
+                    <div class="next">
+                        <h2>Next</h2>
+                        <div class="next-pieces" id="next1">
+                            <canvas class="next-piece p1-next" width="100" height="100"></canvas>
+                            <canvas class="next-piece p1-next" width="100" height="100"></canvas>
+                            <canvas class="next-piece p1-next" width="100" height="100"></canvas>
+                            <canvas class="next-piece p1-next" width="100" height="100"></canvas>
+                            <canvas class="next-piece p1-next" width="100" height="100"></canvas>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Player 2 (Bot) -->
+            <div class="player-wrapper hidden" id="p2Wrapper">
+                <aside class="left-side">
+                    <div class="hold">
+                        <h2>Hold</h2>
+                        <canvas id="hold2" width="120" height="120"></canvas>
+                    </div>
+                </aside>
+                <div class="board-area">
+                    <div class="stats">
+                        <div class="stats-versus" id="statsVersus2">
+                            <div>PPS <span id="pps2">0.00</span></div>
+                            <div>APM <span id="apm2">0.0</span></div>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <div class="garbage-gauge"><div id="garbage2" class="garbage-fill" style="height: 0%"></div></div>
+                        <canvas id="game2" width="300" height="600" aria-label="Bot Tetris board"></canvas>
+                        <div class="overlay" id="overlay2"></div>
+                    </div>
+                </div>
+                <aside class="right-side">
+                    <div class="next">
+                        <h2>Next</h2>
+                        <div class="next-pieces" id="next2">
+                            <canvas class="next-piece p2-next" width="100" height="100"></canvas>
+                            <canvas class="next-piece p2-next" width="100" height="100"></canvas>
+                            <canvas class="next-piece p2-next" width="100" height="100"></canvas>
+                            <canvas class="next-piece p2-next" width="100" height="100"></canvas>
+                            <canvas class="next-piece p2-next" width="100" height="100"></canvas>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- Mode Selection Modal -->
+        <div id="modeSelectModal" class="modal open" aria-hidden="false">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header" style="position: relative; justify-content: center;">
+                    <h2 style="margin: 0;">Select Game Mode</h2>
+                    <button class="mode-btn" id="btnBackToMain" style="display:none; font-size: 14px; width: auto; padding: 5px 12px; margin: 0; background: transparent; border: 1px solid #00ffff; position: absolute; right: 20px;">← Back</button>
+                </div>
+                <div class="modal-body">
+                    <div id="mainModes">
+                        <button class="mode-btn" id="btnSingle">Single Player</button>
+                        <button class="mode-btn" id="btnVersus">Versus AI</button>
+                        <button class="mode-btn" id="btnMultiplayer">Multiplayer (P2P)</button>
+                    </div>
+                    
+                    <!-- Single Player Sub-menu -->
+                    <div id="singleModes" style="display:none; flex-direction: column; gap: 10px; margin-bottom: 10px;">
+                        <button class="mode-btn" id="btnMarathon" style="font-size: 20px; border-color: #ff00ff; color: #ff00ff;">Normal</button>
+                        <button class="mode-btn" id="btnUltra" style="font-size: 20px; border-color: #00ff00; color: #00ff00;">Highscore</button>
+                        <button class="mode-btn" id="btnLineClear" style="font-size: 20px; border-color: #00ffff; color: #00ffff;">40 Lines</button>
+                    </div>
+
+                    <div class="bot-settings" id="botSettings" style="display:none;">
+                        <div class="setting">
+                            <label for="botPPS">Bot Speed: <span id="botPPSValue">1.0</span> PPS</label>
+                            <input type="range" id="botPPS" min="0.1" max="5.0" step="0.1" value="1.0">
+                        </div>
+                        <button class="mode-btn" id="btnStartVersus" style="margin-top:20px; font-size: 18px;">Start Match</button>
+                    </div>
+
+                    <div class="multiplayer-settings" id="multiplayerSettings" style="display:none;">
+                        <div class="setting" style="display: flex; flex-direction: column; gap: 10px; align-items: stretch; margin: 0 auto;">
+                            <button class="mode-btn" id="btnCreateRoom">Create Room</button>
+                            <div id="roomCreateArea" style="display:none; flex-direction: column; gap: 5px; margin-top: 10px; width: 100%; align-items: center;">
+                                <div style="font-size: 14px; color: #aaa;">Share this ID:</div>
+                                <div style="display: flex; gap: 5px; width: 100%; justify-content: center;">
+                                    <input type="text" id="myRoomId" readonly style="flex:1; padding: 8px; background: #333; border: 1px solid #444; color: white; border-radius: 4px; max-width: 200px;">
+                                    <button id="btnCopyRoom" style="padding: 0 12px; cursor: pointer;">Copy</button>
+                                </div>
+                                <div id="waitingMsg" style="margin-top: 10px; color: #ffff00; font-size: 14px;">Waiting for opponent...</div>
+                            </div>
+                            
+                            <div style="width: 100%; height: 1px; background: #444; margin: 15px 0;"></div>
+                            
+                            <button class="mode-btn" id="btnJoinRoomMode">Join Room</button>
+                            <div id="roomJoinArea" style="display:none; flex-direction: column; gap: 5px; margin-top: 10px; width: 100%; align-items: center;">
+                                <input type="text" id="destRoomId" placeholder="Enter Room ID" style="padding: 10px; background: #333; border: 1px solid #444; color: white; border-radius: 4px; width: 100%; max-width: 250px;">
+                                <button class="mode-btn" id="btnConnect" style="background: #2e7d32; margin-top: 5px; width: 100%; max-width: 250px;">Connect</button>
+                                <div id="connectMsg" style="margin-top: 5px; font-size: 13px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Modal (New) -->
+        <div id="resultModal" class="modal" aria-hidden="true">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content" style="text-align: center;">
+                <div class="modal-header">
+                    <h2 id="resultTitle">Game Over</h2>
+                </div>
+                <div class="modal-body">
+                    <h3 id="resultMessage"></h3>
+                    <div style="display: flex; gap: 16px; justify-content: center; margin-top: 20px;">
+                        <button class="mode-btn" id="btnRestartMatch" style="font-size: 16px; padding: 12px;">Restart Match</button>
+                        <button class="mode-btn" id="btnMenu" style="font-size: 16px; padding: 12px;">Main Menu</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal (Existing) -->
+        <div id="settingsModal" class="modal" aria-hidden="true">
+            <div class="modal-backdrop" data-close="modal"></div>
+            <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+                <div class="modal-header">
+                    <h2 id="settingsTitle">Settings</h2>
+                    <button id="settingsClose" class="close-btn" aria-label="Close settings">✕</button>
+                </div>
+                <div class="modal-body">
+                    <section class="controls">
+                        <h3>Controls</h3>
+                        <div class="keybind-list">
+                            <!-- Keybinds populated by JS -->
+                            <div class="keybind-item"><label>Move Left:</label><button class="keybind-btn" data-action="moveLeft"><span class="keybind-key">←</span></button></div>
+                            <div class="keybind-item"><label>Move Right:</label><button class="keybind-btn" data-action="moveRight"><span class="keybind-key">→</span></button></div>
+                            <div class="keybind-item"><label>Rotate (CW):</label><button class="keybind-btn" data-action="rotateCW"><span class="keybind-key">↑</span></button></div>
+                            <div class="keybind-item"><label>Rotate (CCW):</label><button class="keybind-btn" data-action="rotateCCW"><span class="keybind-key">Ctrl</span></button></div>
+                            <div class="keybind-item"><label>Rotate 180°:</label><button class="keybind-btn" data-action="rotate180"><span class="keybind-key">A</span></button></div>
+                            <div class="keybind-item"><label>Soft Drop:</label><button class="keybind-btn" data-action="softDrop"><span class="keybind-key">↓</span></button></div>
+                            <div class="keybind-item"><label>Hard Drop:</label><button class="keybind-btn" data-action="hardDrop"><span class="keybind-key">Space</span></button></div>
+                            <div class="keybind-item"><label>Hold/Swap:</label><button class="keybind-btn" data-action="hold"><span class="keybind-key">C</span></button></div>
+                            <div class="keybind-item"><label>Pause:</label><button class="keybind-btn" data-action="pause"><span class="keybind-key">P</span></button></div>
+                            <div class="keybind-item"><label>Restart (Hold):</label><button class="keybind-btn" data-action="restart"><span class="keybind-key">R</span></button></div>
+                        </div>
+                        <button id="resetKeybinds" class="reset-btn" type="button">Reset to Defaults</button>
+                    </section>
+                    <section class="settings">
+                        <h3>Handling</h3>
+                        <div class="setting">
+                            <label for="dasRange">DAS: <span id="dasValue">160</span> ms</label>
+                            <input id="dasRange" type="range" min="0" max="300" step="10" value="160" />
+                        </div>
+                        <div class="setting">
+                            <label for="arrRange">ARR: <span id="arrValue">30</span> ms (0 = Instant)</label>
+                            <input id="arrRange" type="range" min="0" max="100" step="5" value="30" />
+                        </div>
+                        <div class="setting">
+                            <label for="sdcRange">Soft Drop: <span id="sdcValue">20</span> cps</label>
+                            <input id="sdcRange" type="range" min="1" max="40" step="1" value="20" />
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="/game/src/tetris.js"></script>
+    <script src="/game/src/tetris-bot.js"></script>
+    <script src="/game/src/tetris-manager.js"></script>
+</body>
+</html>
